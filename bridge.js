@@ -36,7 +36,7 @@
   function copyHands(h) { return h.map(function (a) { return a.slice(); }); }
 
   // "N:AKQ.64.A543.7654 765.K875.76.JT98 ..." ; "-" marks an unknown hand
-  function parseDeal(pbn) {
+  function parseDeal(pbn, uneven) {
     var first = seatIndex(pbn.charAt(0));
     var parts = pbn.slice(2).trim().split(/\s+/);
     var hands = emptyHands(), known = [true, true, true, true];
@@ -62,7 +62,7 @@
         if (seen[s] & hands[p][s]) throw new Error('Card dealt twice in ' + pbn);
         seen[s] |= hands[p][s]; n += pc(hands[p][s]);
       }
-      if (size < 0) size = n; else if (n !== size) throw new Error('Hands of unequal size in ' + pbn);
+      if (size < 0) size = n; else if (n !== size && !uneven) throw new Error('Hands of unequal size in ' + pbn);
     }
     return { hands: hands, known: known };
   }
@@ -219,12 +219,15 @@
     return this.search(flat(game.hands), game.leader, trickCopy(game.trick), need, game.cardsLeft());
   };
 
-  // the defender's card: one that beats the contract if there is one, else the lowest
-  Solver.prototype.defenderCard = function (game, need) {
+  /* The cards the player to move can play that keep a given outcome.
+     makes = true: North-South can still take `need` more tricks after the card;
+     makes = false: they cannot. Equal cards (touching, counting only cards still out)
+     are searched once and then all returned. If no card keeps the outcome, all legal cards. */
+  Solver.prototype.keeping = function (game, need, makes) {
     var p = game.toPlay(), h = flat(game.hands), trick = trickCopy(game.trick);
     var left = game.cardsLeft();
     var reps = genMoves(h, p, trick, this.trump);
-    var self = this, scored = [];
+    var self = this, good = [], all = [];
     reps.forEach(function (m) {
       var low = lowestEquivalent(h, p, m.s, m.r, trick);
       h[p * 4 + m.s] &= ~(1 << m.r);
@@ -236,13 +239,70 @@
       } else ok = self.search(h, game.leader, trick, need, left);
       trick.pop();
       h[p * 4 + m.s] |= 1 << m.r;
-      scored.push({ s: m.s, r: low, beats: !ok });
+      for (var r = low; r <= m.r; r++) {
+        if (!(game.hands[p][m.s] & (1 << r))) continue;
+        var c = { s: m.s, r: r };
+        all.push(c);
+        if (ok === makes) good.push(c);
+      }
     });
-    var pool = scored.filter(function (x) { return x.beats; });
-    if (!pool.length) pool = scored;
-    pool.sort(function (a, b) { return a.r - b.r || a.s - b.s; });
-    return pool[0];
+    return good.length ? good : all;
   };
+  // the defender's card: one that beats the contract if there is one
+  Solver.prototype.defenderCard = function (game, need) {
+    return naturalCard(game, this.keeping(game, need, false), this.trump);
+  };
+  // declarer's card (North or South to play): one that still makes the contract if there is one
+  Solver.prototype.declarerCard = function (game, need) {
+    return naturalCard(game, this.keeping(game, need, true), this.trump);
+  };
+
+  /* Among cards that are equally good double dummy, the one a player would choose.
+     Leading: cash your own top tricks; else lead low toward partner's top card; else your lowest card.
+     Following: partner winning, play low; second hand low, but cover an honour; third and fourth hand
+     win as cheaply as possible. Unable to follow: ruff low if that wins, else discard the lowest card
+     of a suit in which you have no winner. */
+  function naturalCard(game, cards, trump) {
+    var hands = game.hands, p = game.toPlay(), partner = (p + 2) % 4, trick = game.trick;
+    function out(s) { return hands[0][s] | hands[1][s] | hands[2][s] | hands[3][s]; }
+    function isTop(s, r) { return (out(s) >> (r + 1)) === 0; }
+    function topCount(q, s) { var n = 0; for (var r = 12; r >= 0; r--) { if (!(out(s) & (1 << r))) continue; if (hands[q][s] & (1 << r)) n++; else break; } return n; }
+    function lowest(list) { return list.reduce(function (a, b) { return b.r < a.r ? b : a; }); }
+    function highest(list) { return list.reduce(function (a, b) { return b.r > a.r ? b : a; }); }
+    if (!trick.length) {
+      var tops = cards.filter(function (c) { return isTop(c.s, c.r); });
+      if (tops.length) {
+        var bestSuit = tops.reduce(function (a, b) { return topCount(p, b.s) > topCount(p, a.s) ? b : a; }).s;
+        return highest(tops.filter(function (c) { return c.s === bestSuit; }));
+      }
+      var toPartner = cards.filter(function (c) { return topCount(partner, c.s) > 0; });
+      if (toPartner.length) return lowest(toPartner);
+      return lowest(cards);
+    }
+    var led = trick[0].s, w = trick[0];
+    function beats(a, b) { return a.s === b.s ? a.r > b.r : (trump >= 0 && a.s === trump); }
+    for (var i = 1; i < trick.length; i++) if (beats(trick[i], w)) w = trick[i];
+    var partnerWins = (w.p % 2) === (p % 2);
+    var follow = cards.filter(function (c) { return c.s === led; });
+    if (follow.length) {
+      if (partnerWins) return lowest(follow);
+      var win = follow.filter(function (c) { return beats(c, w); });
+      if (trick.length === 1) return (trick[0].r >= 9 && win.length) ? lowest(win) : lowest(follow);
+      if (trick.length === 2 && win.length) {
+        // third hand: win the trick if you can, high enough that fourth hand cannot beat it
+        var theirs = hands[(p + 1) % 4][led];
+        var safe = win.filter(function (c) { return (theirs >> (c.r + 1)) === 0; });
+        if (safe.length) return lowest(safe);
+      }
+      return win.length ? lowest(win) : lowest(follow);
+    }
+    if (!partnerWins && trump >= 0) {
+      var ruffs = cards.filter(function (c) { return c.s === trump && beats(c, w); });
+      if (ruffs.length) return lowest(ruffs);
+    }
+    var plain = cards.filter(function (c) { return topCount(p, c.s) === 0 && c.s !== trump; });
+    return lowest(plain.length ? plain : cards);
+  }
 
   function lowestEquivalent(h, p, s, r, trick) {
     var mine = h[p * 4 + s], all = h[s] | h[4 + s] | h[8 + s] | h[12 + s];
@@ -510,7 +570,7 @@
   }
 
   function gameFrom(data, upto) {
-    var deal = parseDeal(data.deal);
+    var deal = parseDeal(data.deal, data.uneven);
     var leader = data.leader ? seatIndex(data.leader) : (seatIndex(data.declarer) + 1) % 4;
     var g = new Game(deal, trumpOf(data), leader);
     if (data.offset) {
@@ -641,7 +701,7 @@
       t.appendChild(el('span', 'bt-note-k', 'This line'));
       t.appendChild(document.createTextNode(' '));
       var node = data, parts = [];
-      path.forEach(function (j) { node = node.branch.options[j]; parts.push(node.label); });
+      path.forEach(function (j) { node = node.branch.options[j]; parts.push(node.summary || node.label); });
       // "He discards (…)", "He ruffs (…)" read as "East discards (…), then ruffs (…)."
       if (parts.every(function (x) { return /^He /.test(x); }))
         parts = parts.map(function (x, k) { return (k ? '' : 'East ') + x.slice(3); });
@@ -676,12 +736,14 @@
       var from = steps[i], to = steps[i + 1];
       i++;
       var my = ++gen, seq = [];
-      if (from > 0 && from % 4 === 0) seq.push({ n: from, o: { sweep: true }, d: T.sweep });
+      // a step that covers several tricks (the rest of the hand, say) is played faster
+      var f = to - from > 8 ? 0.35 : 1;
+      if (from > 0 && from % 4 === 0) seq.push({ n: from, o: { sweep: true }, d: T.sweep * f });
       for (var k = from + 1; k <= to; k++) {
-        seq.push({ n: k, o: { enter: 1, noWinner: true }, d: T.card });
+        seq.push({ n: k, o: { enter: 1, noWinner: true }, d: T.card * f });
         if (k % 4 === 0 && k < to) {      // a trick finishes inside this step
-          seq.push({ n: k, o: {}, d: T.hold });
-          seq.push({ n: k, o: { sweep: true }, d: T.sweep });
+          seq.push({ n: k, o: {}, d: T.hold * f });
+          seq.push({ n: k, o: { sweep: true }, d: T.sweep * f });
         }
       }
       seq.push({ n: to, o: {}, d: 0 });
@@ -840,9 +902,8 @@
     function render(extra) {
       var st = stages[si] || {};
       if (eng) {
-        var reveal = eng.finished && !eng.stopped;
         var e = eng.tableOpts();
-        e.visible = visibleSeats(reveal ? SEATS : (st.show || data.show));
+        e.visible = visibleSeats(st.show || data.show);
         e.badge = data; e.footer = true; e.upcoming = true;
         e.clickSeats = [decl, (decl + 2) % 4];
         for (var x in extra) e[x] = extra[x];
@@ -1008,7 +1069,30 @@
      cfg: makeGame(), need (N-S tricks for the contract), trump, render(extra), end(info)
      Once a card of yours makes the contract impossible against best defence, the
      current trick is finished and the attempt stops (info.early = true). */
-  function PlayEngine(cfg) { this.cfg = cfg; this.solver = new Solver(cfg.trump); this.gen = 0; }
+  function PlayEngine(cfg) {
+    this.cfg = cfg; this.solver = new Solver(cfg.trump); this.gen = 0;
+    this.seats = cfg.seats || [0, 2];          // the seats you play
+    this.defending = this.seats[0] % 2 === 1;  // you play a defender; the computer declares
+  }
+  // your seats; once your target is out of reach the computer plays them too
+  PlayEngine.prototype.mine = function (p) { return !this.doomed && this.seats.indexOf(p) >= 0; };
+  // have the opponents reached their target?
+  PlayEngine.prototype.theyWon = function () {
+    var g = this.g;
+    return this.defending ? g.ns >= this.cfg.need : g.ew >= 14 - this.cfg.need;
+  };
+  // the speed of play: a little faster while the computer shows how the opponents win
+  PlayEngine.prototype.ms = function (t) { return this.doomed ? Math.round(t * 0.7) : t; };
+  // have you reached your target (the contract made, or defeated when you defend)?
+  PlayEngine.prototype.goalReached = function () {
+    var g = this.g;
+    return this.defending ? g.ew >= 14 - this.cfg.need : g.ns >= this.cfg.need;
+  };
+  // after one of your cards: is your goal now out of reach against best play?
+  PlayEngine.prototype.lost = function () {
+    var g = this.g, makes = this.solver.canMake(g, this.cfg.need - g.ns);
+    return this.defending ? makes : !makes;
+  };
   PlayEngine.prototype.later = function (ms, fn) {
     var self = this, my = this.gen;
     setTimeout(function () { if (my === self.gen) fn(); }, ms);
@@ -1017,7 +1101,7 @@
     this.gen++;
     this.g = this.cfg.makeGame();
     this.busy = false; this.finished = false; this.stopped = false;
-    this.cleared = false; this.doomed = false; this.lastLegal = [];
+    this.cleared = false; this.doomed = false; this.lastLegal = []; this.userCards = [];
     this.continueTurn();
   };
   PlayEngine.prototype.stop = function () { this.gen++; };
@@ -1028,7 +1112,7 @@
       game: g, showTurn: active,
       hideTrick: this.cleared && g.trick.length === 0,
       unlift: this.lastLegal.filter(function (k) { return legal.indexOf(k) < 0; }),
-      clickable: active ? { p: g.toPlay(), onPick: this.userPick.bind(this) } : null
+      clickable: active && this.mine(g.toPlay()) ? { p: g.toPlay(), onPick: this.userPick.bind(this) } : null
     };
     this.lastLegal = legal;
     return o;
@@ -1041,27 +1125,39 @@
     var self = this, g = this.g;
     g.play(s, r);
     this.cleared = false; this.busy = true;
-    if (byUser && !this.doomed && !g.isOver()) this.doomed = !this.solver.canMake(g, this.cfg.need - g.ns);
+    if (byUser) {
+      this.userCards.push(cardStr(s, r));
+      if (!this.doomed && !g.isOver() && this.lost()) {
+        this.doomed = true;   // from here the computer plays on until the opponents have their tricks
+        this.doomTrick = g.trick.length ? g.tricks.length : g.tricks.length - 1;
+      }
+    }
     this.cfg.render({ enter: 1, noWinner: true });
-    if (g.trick.length) { this.later(T.card, function () { self.continueTurn(); }); return; }
-    this.later(T.card, function () {
+    if (g.trick.length) { this.later(this.ms(T.card), function () { self.continueTurn(); }); return; }
+    this.later(this.ms(T.card), function () {
       self.cfg.render({});
-      if (g.isOver()) { self.end(false); return; }
-      if (self.doomed) { self.end(true); return; }
-      self.later(T.hold, function () {
+      if (!self.doomed && (g.isOver() || self.goalReached())) { self.end(false); return; }   // stop once you have enough tricks
+      if (self.doomed && (g.isOver() || self.theyWon())) { self.end(true); return; }
+      self.later(self.ms(T.hold), function () {
         self.cfg.render({ sweep: true });
-        self.later(T.sweep, function () { self.cleared = true; self.continueTurn(); });
+        self.later(self.ms(T.sweep), function () { self.cleared = true; self.continueTurn(); });
       });
     });
   };
   PlayEngine.prototype.continueTurn = function () {
     var self = this, g = this.g;
     if (g.isOver()) { this.end(false); return; }
-    if (g.toPlay() % 2 === 0) { this.busy = false; this.cfg.render({}); return; }
+    if (this.mine(g.toPlay())) { this.busy = false; this.cfg.render({}); return; }
     this.busy = true; this.cfg.render({});
-    this.later(T.think, function () {
-      if (g.toPlay() % 2 !== 1) return;
-      var c = self.solver.defenderCard(g, self.cfg.need - g.ns);
+    var p = g.toPlay();
+    this.later(this.ms(T.think), function () {
+      if (g.toPlay() !== p) return;
+      var need = self.cfg.need - g.ns, c;
+      if (self.doomed && self.seats.indexOf(p) >= 0) {
+        // your side, played by the computer: keep as many tricks as you still can
+        var best = self.bestTotal() - g.ns;
+        c = naturalCard(g, p % 2 === 0 ? self.solver.keeping(g, best, true) : self.solver.keeping(g, best + 1, false), self.cfg.trump);
+      } else c = p % 2 === 0 ? self.solver.declarerCard(g, need) : self.solver.defenderCard(g, need);
       self.playCard(c.s, c.r, false);
     });
   };
@@ -1073,22 +1169,45 @@
   };
   PlayEngine.prototype.end = function (early) {
     this.finished = true; this.busy = false; this.stopped = early;
-    this.cfg.end({ early: early, made: this.g.ns >= this.cfg.need, ns: this.g.ns, best: early ? this.bestTotal() : this.g.ns });
+    // the tricks the opponents won from your mistake on, by their winning cards
+    var won = [], g = this.g, mineSide = this.defending ? 1 : 0;
+    if (early) for (var i = this.doomTrick; i < g.tricks.length; i++) {
+      var t = g.tricks[i];
+      if (t.winner % 2 !== mineSide) t.cards.forEach(function (c) { if (c.p === t.winner) won.push(c); });
+    }
+    this.cfg.end({ early: early, made: g.ns >= this.cfg.need, ns: g.ns, ew: g.ew,
+      defending: this.defending, first: this.userCards[0], won: won });
   };
   PlayEngine.prototype.statusText = function () {
     var g = this.g;
-    if (this.stopped) return 'The contract can no longer be made.';
-    if (this.finished) return 'Hand over.';
-    if (this.busy) return (g.toPlay() % 2 === 1 && g.trick.length) ? SEAT_NAME[g.toPlay()] + ' to play…' : ' ';
+    if (this.stopped) return this.defending ? 'Declarer has made the contract.' : 'The defence has beaten the contract.';
+    if (this.doomed && !this.finished) return this.defending ? 'The contract can no longer be defeated. Watch how declarer makes it.'
+      : 'The contract can no longer be made. Watch how the defence beats it.';
+    if (this.finished) return g.isOver() ? 'Hand over.' : (this.defending ? 'The contract is defeated.' : 'The contract is made.');
+    if (this.busy) return (!this.mine(g.toPlay()) && g.trick.length) ? SEAT_NAME[g.toPlay()] + ' to play…' : ' ';
+    if (this.defending) return 'Your turn.';
     return g.toPlay() === 0 ? 'Your turn: play from dummy.' : 'Your turn: play from your hand.';
   };
   // message shown when an attempt ends
+  function cardList(cards) {
+    var names = cards.map(function (c) { return SYM_CHARS.charAt(c.s) + rankLabel(c.r); });
+    if (names.length < 2) return names.join('');
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
   function endMessage(info, data, need) {
     var c = contractLabel(data);
+    var extra = (data.feedback && info.first && data.feedback[info.first]) ? '\n\n' + data.feedback[info.first] : '';
+    var again = ' Start again' + (data.solution ? ', or look at the solution.' : '.');
+    if (info.defending) {
+      if (!info.early && !info.made) return data.success || ('**' + c + ' defeated.**');
+      if (info.early) return '**' + c + ' is made.** From your mistake on, declarer took ' + cardList(info.won) +
+        ', which gave him his ' + need + ' tricks.' + again + extra;
+      return c + ' made: declarer took ' + info.ns + ' tricks. ' + (data.failure || 'Start again.') + extra;
+    }
     if (info.made) return data.success || ('**' + c + ' made.**');
-    if (info.early) return '**' + c + ' can no longer be made.** Against the best defence the most you can now take is ' +
-      info.best + ' tricks, so there is no point playing on. Start again' + (data.solution ? ', or look at the solution.' : '.');
-    return 'Down ' + (need - info.ns) + ': ' + info.ns + ' tricks. ' + (data.failure || 'Start again.');
+    if (info.early) return '**' + c + ' cannot be made.** From your mistake on, the defence took ' + cardList(info.won) +
+      ', which gave it the ' + (14 - need) + ' tricks it needed.' + again + extra;
+    return 'Down ' + (need - info.ns) + ': ' + info.ns + ' tricks. ' + (data.failure || 'Start again.') + extra;
   }
   function contractLabel(data) {
     var m = /^(\d)(NT|[SHDC])/i.exec(data.contract);
@@ -1107,7 +1226,7 @@
     var need = levelOf(data) + 6;
     var pre = playList({ play: data.pre });
     var hints = data.hints || (data.hint ? [data.hint] : []);
-    var attempts = 0, hintsSeen = 0;
+    var attempts = 0, hintsSeen = 0, revealed = false;
     var wrap = el('div', 'bt-play bt-3col');
     var main = el('div', 'bt-main');
     var side = el('div', 'bt-side');
@@ -1140,35 +1259,50 @@
     }
     var g0 = makeGame();
     var still = need - g0.ns, left = 13 - g0.base - g0.tricks.length;
+    var seats = data.you ? [seatIndex(data.you)] : [0, 2];
+    var defending = seats[0] % 2 === 1;
     var eng = new PlayEngine({
-      trump: trumpOf(data), need: need,
+      trump: trumpOf(data), need: need, seats: seats,
       makeGame: makeGame,
       render: draw,
       end: function (info) {
-        result.className = 'bt-result ' + (info.made ? 'bt-ok' : 'bt-no');
+        var good = !info.early && (info.defending ? !info.made : info.made);
+        result.className = 'bt-result ' + (good ? 'bt-ok' : 'bt-no');
         result.innerHTML = '';
-        var pEl = el('p'); pEl.appendChild(rich(endMessage(info, data, need)));
-        result.appendChild(pEl);
+        endMessage(info, data, need).split(/\n\n/).forEach(function (para) {
+          var pEl = el('p'); pEl.appendChild(rich(para)); result.appendChild(pEl);
+        });
+        {   // the other hands stay hidden until you ask for them
+          var show = el('button', 'bt-btn bt-reveal', 'Show the whole hand'); show.type = 'button';
+          show.addEventListener('click', function () {
+            revealed = !revealed;
+            show.textContent = revealed ? 'Hide the other hands' : 'Show the whole hand';
+            draw({});
+          });
+          result.appendChild(show);
+        }
         draw({});
       }
     });
 
     function draw(extra) {
-      var reveal = eng.finished && !eng.stopped;
+      var reveal = revealed;
       var o = eng.tableOpts();
-      o.visible = reveal ? [true, true, true, true] : [true, false, true, false];
-      o.badge = data; o.footer = true; o.upcoming = true;
-      o.clickSeats = reveal ? [] : [0, 2];
+      o.visible = reveal ? [true, true, true, true] : (defending ? visibleSeats(['N', data.you]) : [true, false, true, false]);
+      o.badge = data; o.footer = true; o.upcoming = !eng.finished;
+      o.clickSeats = reveal ? [] : seats;
       for (var k in extra) o[k] = extra[k];
       holder.innerHTML = '';
       holder.appendChild(renderTable(o));
 
       tally.innerHTML = '';
       var t1 = el('p');
-      t1.appendChild(el('strong', null, 'You need ' + need + ' tricks.'));
+      var goal = defending ? 14 - need : need, have = defending ? g0.ew : g0.ns, want = goal - have;
+      t1.appendChild(el('strong', null, defending ? 'To beat ' + contractLabel(data) + ' the defence needs ' + goal + ' tricks.'
+        : 'You need ' + need + ' tricks.'));
       if (data.offset) {
-        t1.appendChild(document.createTextNode(still === left ? ' That is all ' + left + ' of the tricks still to be played.'
-          : ' That is ' + still + ' of the ' + left + ' tricks still to be played.'));
+        t1.appendChild(document.createTextNode(want === left ? ' That is all ' + left + ' of the tricks still to be played.'
+          : ' That is ' + want + ' of the ' + left + ' tricks still to be played.'));
       }
       tally.appendChild(t1);
       if (attempts > 0) tally.appendChild(el('p', 'bt-muted', 'Attempt ' + (attempts + 1)));
@@ -1180,7 +1314,7 @@
     document.addEventListener('bt-record-pref', function () { if (eng.g) drawRecord(); });
 
     restart.addEventListener('click', function () {
-      attempts++;
+      attempts++; revealed = false;
       result.innerHTML = ''; result.className = 'bt-result';
       eng.reset();
     });

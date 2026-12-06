@@ -505,3 +505,20 @@ button.bt-card.bt-legal:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* credit line at the end of each bridge page */
 .lesson .credit { max-width: 44rem; margin: 2.5rem 0 0; font-size: .88rem; color: var(--muted); }
+
+/* tables of layouts (surrounding play) */
+.lesson .table-scroll { max-width: 100%; overflow-x: auto; margin: .8rem 0 1rem; }
+.lesson table.layouts { border-collapse: collapse; font-size: .92rem; min-width: 36rem; }
+.lesson table.layouts th { font-family: var(--sans); font-size: .72rem; font-weight: 500; color: var(--muted); text-align: left; padding: .3rem .8rem .3rem 0; border-bottom: 1px solid var(--rule); }
+.lesson table.layouts td { padding: .35rem .8rem .35rem 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.lesson h3 + p, .lesson h3 + .table-scroll { margin-top: .4rem; }
+
+/* "Show the counts" toggles */
+.lesson details.more { max-width: 100%; margin: .2rem 0 1rem; }
+.lesson details.more > summary {
+  cursor: pointer; width: fit-content;
+  font-family: var(--sans); font-size: .85rem; color: var(--accent);
+}
+.lesson details.more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lesson details.more[open] > summary { margin-bottom: .4rem; }
+.bt-result .bt-reveal { margin-top: .55rem; }
