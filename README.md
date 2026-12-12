@@ -14,6 +14,7 @@ please email me at an3145@columbia.edu.
 - `index.html`: the list of pages.
 - `trump-coup.html`: the trump coup.
 - `surrounding-play.html`: the surrounding play (defence).
+- `ruff-and-sluff.html`: the ruff and sluff (elimination and throw-in).
 - `bridge.js`: the card table, a small double-dummy solver, and the widgets (diagram, step-through replay,
   question story, play-it-out exercise). In a play-it-out exercise you play North-South, or one defender with
   `"you": "E"`.

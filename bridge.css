@@ -356,6 +356,17 @@ button.bt-card.bt-legal:focus-visible { outline: 2px solid var(--accent); outlin
 .bt-panel.bt-yours { border-left-color: var(--accent); }
 .bt-status { font-family: var(--sans); font-size: .9rem; color: var(--muted); min-height: 1.35em; transition: color .3s; }
 .bt-yours .bt-status { color: var(--accent); font-weight: 600; }
+/* after a mistake, while the computer plays on: the tricks the opponents are taking */
+.bt-cash-h, .bt-cash-note { margin: 0; }
+.bt-cash { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
+.bt-cash-card {
+  display: inline-flex; align-items: center;
+  padding: .05rem .45rem; border: 1px dashed var(--bt-tile-edge); border-radius: 4px;
+  font-size: .88rem; color: var(--muted);
+  transition: background-color .3s, border-color .3s, color .3s;
+}
+.bt-cash-card.bt-done { border-style: solid; background: var(--bt-tile); color: var(--fg); }
+.bt-cash-card.bt-done::before { content: "\2713"; font-size: .75em; color: var(--bt-ok); margin-right: .25rem; }
 .bt-tally { margin-top: .35rem; }
 .bt-tally p { margin: 0 0 .2rem; }
 .bt-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }

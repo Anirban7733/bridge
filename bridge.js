@@ -130,6 +130,13 @@
     return this.last;
   };
   Game.prototype.trickNo = function () { return this.tricks.length + (this.trick.length ? 1 : 0); };
+  // an independent copy of a game, for trying out a line of play
+  function cloneGame(g) {
+    var c = Object.create(Game.prototype);
+    for (var k in g) if (Object.prototype.hasOwnProperty.call(g, k)) c[k] = g[k];
+    c.hands = copyHands(g.hands); c.trick = g.trick.slice(); c.tricks = g.tricks.slice();
+    return c;
+  }
 
   /* ---------- double-dummy search ----------
      can(need): can North-South take at least `need` of the remaining tricks
@@ -511,8 +518,9 @@
 
   // record of the play: one row per trick, cards in the order played
   var RECORD_KEY = 'bt-show-record';
+  // hidden unless the reader has switched it on
   function recordShown() {
-    try { return localStorage.getItem(RECORD_KEY) !== 'off'; } catch (e) { return true; }
+    try { return localStorage.getItem(RECORD_KEY) === 'on'; } catch (e) { return false; }
   }
   // a "Play so far" block: header with a switch; the table only when switched on
   function recordBlock(g) {
@@ -737,7 +745,7 @@
       i++;
       var my = ++gen, seq = [];
       // a step that covers several tricks (the rest of the hand, say) is played faster
-      var f = to - from > 8 ? 0.35 : 1;
+      var f = to - from > 8 ? 0.5 : 1;
       if (from > 0 && from % 4 === 0) seq.push({ n: from, o: { sweep: true }, d: T.sweep * f });
       for (var k = from + 1; k <= to; k++) {
         seq.push({ n: k, o: { enter: 1, noWinner: true }, d: T.card * f });
@@ -1019,7 +1027,7 @@
         render: function (extra) {
           render(extra);
           panel.classList.toggle('bt-yours', !eng.finished && !eng.busy);
-          status.textContent = eng.statusText();
+          eng.fillStatus(status);
         },
         end: function (info) {
           result.className = 'bt-result ' + (info.made ? 'bt-ok' : 'bt-no');
@@ -1029,7 +1037,7 @@
           result.appendChild(pEl);
           render({});
           panel.classList.remove('bt-yours');
-          status.textContent = eng.statusText();
+          eng.fillStatus(status);
         }
       });
       again.addEventListener('click', function () { result.innerHTML = ''; result.className = 'bt-result'; eng.reset(); });
@@ -1102,6 +1110,7 @@
     this.g = this.cfg.makeGame();
     this.busy = false; this.finished = false; this.stopped = false;
     this.cleared = false; this.doomed = false; this.lastLegal = []; this.userCards = [];
+    this.plan = null; this.toCash = [];
     this.continueTurn();
   };
   PlayEngine.prototype.stop = function () { this.gen++; };
@@ -1130,6 +1139,7 @@
       if (!this.doomed && !g.isOver() && this.lost()) {
         this.doomed = true;   // from here the computer plays on until the opponents have their tricks
         this.doomTrick = g.trick.length ? g.tricks.length : g.tricks.length - 1;
+        this.planRest();
       }
     }
     this.cfg.render({ enter: 1, noWinner: true });
@@ -1152,14 +1162,46 @@
     var p = g.toPlay();
     this.later(this.ms(T.think), function () {
       if (g.toPlay() !== p) return;
-      var need = self.cfg.need - g.ns, c;
-      if (self.doomed && self.seats.indexOf(p) >= 0) {
-        // your side, played by the computer: keep as many tricks as you still can
-        var best = self.bestTotal() - g.ns;
-        c = naturalCard(g, p % 2 === 0 ? self.solver.keeping(g, best, true) : self.solver.keeping(g, best + 1, false), self.cfg.trump);
-      } else c = p % 2 === 0 ? self.solver.declarerCard(g, need) : self.solver.defenderCard(g, need);
+      var c = self.doomed && self.plan && self.plan.length ? self.plan.shift() : self.chooseCard();
       self.playCard(c.s, c.r, false);
     });
+  };
+  // the computer's card for the player to move
+  PlayEngine.prototype.chooseCard = function () {
+    var g = this.g, p = g.toPlay(), need = this.cfg.need - g.ns;
+    if (this.doomed && this.seats.indexOf(p) >= 0) {
+      // your side, played by the computer: keep as many tricks as you still can
+      var best = this.bestTotal() - g.ns;
+      return naturalCard(g, p % 2 === 0 ? this.solver.keeping(g, best, true) : this.solver.keeping(g, best + 1, false), this.cfg.trump);
+    }
+    return p % 2 === 0 ? this.solver.declarerCard(g, need) : this.solver.defenderCard(g, need);
+  };
+  /* Once your target is out of reach, the rest of the play (up to the trick that gives the
+     opponents their target) is worked out at once and then played card by card, so that the
+     tricks the opponents are about to take can be listed beside the table. */
+  PlayEngine.prototype.planRest = function () {
+    var real = this.g, g = cloneGame(real), plan = [];
+    this.g = g;
+    try {
+      while (!g.isOver() && !(g.trick.length === 0 && this.theyWon())) {
+        var c = this.chooseCard();
+        g.play(c.s, c.r); plan.push(c);
+      }
+    } finally { this.g = real; }
+    this.plan = plan;
+    this.toCash = this.oppWinners(g);
+  };
+  // the tricks the opponents won from your mistake on, by their winning cards (t: the trick's index)
+  PlayEngine.prototype.oppWinners = function (g) {
+    var won = [], mineSide = this.defending ? 1 : 0;
+    for (var i = this.doomTrick; i < g.tricks.length; i++) {
+      var t = g.tricks[i];
+      for (var j = 0; j < 4; j++) {
+        var c = t.cards[j];
+        if (t.winner % 2 !== mineSide && c.p === t.winner) won.push({ p: c.p, s: c.s, r: c.r, t: i });
+      }
+    }
+    return won;
   };
   // the most tricks North-South can still end up with, against best defence
   PlayEngine.prototype.bestTotal = function () {
@@ -1169,12 +1211,7 @@
   };
   PlayEngine.prototype.end = function (early) {
     this.finished = true; this.busy = false; this.stopped = early;
-    // the tricks the opponents won from your mistake on, by their winning cards
-    var won = [], g = this.g, mineSide = this.defending ? 1 : 0;
-    if (early) for (var i = this.doomTrick; i < g.tricks.length; i++) {
-      var t = g.tricks[i];
-      if (t.winner % 2 !== mineSide) t.cards.forEach(function (c) { if (c.p === t.winner) won.push(c); });
-    }
+    var g = this.g, won = early ? this.oppWinners(g) : [];
     this.cfg.end({ early: early, made: g.ns >= this.cfg.need, ns: g.ns, ew: g.ew,
       defending: this.defending, first: this.userCards[0], won: won });
   };
@@ -1187,6 +1224,27 @@
     if (this.busy) return (!this.mine(g.toPlay()) && g.trick.length) ? SEAT_NAME[g.toPlay()] + ' to play…' : ' ';
     if (this.defending) return 'Your turn.';
     return g.toPlay() === 0 ? 'Your turn: play from dummy.' : 'Your turn: play from your hand.';
+  };
+  /* The status line. While the computer plays on after your mistake, it lists the tricks the
+     opponents are taking; each one is ticked when it has been won. */
+  PlayEngine.prototype.fillStatus = function (box) {
+    var cash = this.doomed && !this.finished ? this.toCash : [];
+    box.innerHTML = '';
+    if (!cash || !cash.length) { box.textContent = this.statusText(); return; }
+    var g = this.g, need = this.cfg.need;
+    box.appendChild(el('p', 'bt-cash-h', this.defending
+      ? 'The contract can no longer be defeated. From here declarer takes these tricks:'
+      : 'The contract can no longer be made. From here the defence takes these tricks:'));
+    var row = el('div', 'bt-cash');
+    cash.forEach(function (c) {
+      var chip = el('span', 'bt-cash-card' + (g.tricks.length > c.t ? ' bt-done' : ''));
+      chip.appendChild(rich(SYM_CHARS.charAt(c.s) + rankLabel(c.r)));
+      row.appendChild(chip);
+    });
+    box.appendChild(row);
+    box.appendChild(el('p', 'bt-cash-note', this.defending
+      ? 'With them he has his ' + need + ' tricks.'
+      : 'With them the defence has the ' + (14 - need) + ' tricks it needs to beat the contract.'));
   };
   // message shown when an attempt ends
   function cardList(cards) {
@@ -1307,7 +1365,7 @@
       tally.appendChild(t1);
       if (attempts > 0) tally.appendChild(el('p', 'bt-muted', 'Attempt ' + (attempts + 1)));
       panel.classList.toggle('bt-yours', !eng.finished && !eng.busy);
-      status.textContent = eng.statusText();
+      eng.fillStatus(status);
       drawRecord();
     }
     function drawRecord() { record.innerHTML = ''; record.appendChild(recordBlock(eng.g)); }

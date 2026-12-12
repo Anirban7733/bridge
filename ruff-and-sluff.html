@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruff and sluff | Bridge practice | Anirban Nath</title>
+  <meta name="description" content="Bridge card-play lesson on the ruff and sluff: what it is, when it gains a trick, how to set it up with an elimination and throw-in, a worked example and interactive exercises.">
+  <link rel="stylesheet" href="/style.css?v=20">
+  <link rel="stylesheet" href="bridge.css?v=15">
+  <script>
+    try { var t = localStorage.getItem('theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/research.html">Research</a>
+      <a href="/cv.html">CV</a>
+      <a href="/interests.html" class="current">Other interests</a>
+      <button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap lesson">
+
+  <p class="crumb"><a href="index.html">Bridge practice</a> &middot; Card play</p>
+  <h1>Ruff and sluff</h1>
+  <p class="lede">How to strip a hand and throw a defender in, so that he has to lead into your tenace or give you a
+    ruff and sluff.</p>
+  <p class="note">Throughout, you are South (declarer) and North is dummy.</p>
+  <p class="disclaimer">I am an intermediate player, and this lesson is my own understanding of the technique. If you
+    spot a mistake, please <a href="mailto:an3145@columbia.edu?subject=Bridge%20practice%3A%20ruff%20and%20sluff">email me</a>.</p>
+
+  <!-- ============ WHAT IT IS ============ -->
+  <section id="what">
+    <h2>What it is</h2>
+    <div class="lesson-split">
+      <div class="ls-a">
+        <p>A ruff and sluff happens when a defender leads a suit in which both you and dummy are void, while you both
+          still hold trumps. You ruff in one hand and throw a losing card from the other (the sluff), so the
+          defender's lead has given you a trick.</p>
+        <p>In the diagram, spades are trumps and two tricks are left. You hold ♠6 ♦3 and dummy holds ♠5 ♦4: each hand
+          has a losing diamond. West is on lead, and he has only clubs:</p>
+      </div>
+
+      <div class="ls-fig">
+        <div class="bt" data-kind="diagram" data-src="d-basic"></div>
+        <script type="application/json" id="d-basic">
+        {
+          "deal": "N:5..4. ..AK. 6..3. ...KQ",
+          "contract": "4S",
+          "declarer": "S",
+          "leader": "W",
+          "badge": false,
+          "showTurn": true,
+          "emptyVoids": true,
+          "portrait": true,
+          "caption": "Spades are trumps, two tricks are left, and West is on lead."
+        }
+        </script>
+      </div>
+
+      <div class="ls-b">
+        <ul>
+          <li>West leads the ♣K. Dummy ruffs with the ♠5, and you throw your ♦3. That is the sluff.</li>
+          <li>Dummy leads the ♦4, and you ruff it with the ♠6.</li>
+        </ul>
+        <p>You take both tricks. If West could lead a diamond instead, East would win it with the ♦A, and you would
+          take only one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHEN IT WORKS ============ -->
+  <section id="when">
+    <h2>When it works</h2>
+    <p>A ruff and sluff gives you a trick only when all three of these hold:</p>
+    <ol>
+      <li><strong>You and dummy are both void in the suit led.</strong> If one hand still has a card in it, that hand
+        has to follow suit, and you get an ordinary ruff with no discard.</li>
+      <li><strong>The hand that ruffs has a trump to spare.</strong></li>
+      <li><strong>The other hand has a loser to throw.</strong> The extra trick comes from the discard: a card that
+        would have lost a trick goes away.</li>
+    </ol>
+    <p>If you have no loser left to throw, a ruff and sluff gives you nothing. And no defender gives you one while he
+      has a safe card to lead. So you have to take his safe cards away first.</p>
+  </section>
+
+  <!-- ============ HOW TO SET IT UP ============ -->
+  <section id="setup">
+    <h2>How to set it up</h2>
+    <p>The usual way is an <em>elimination</em> (also called a <em>strip</em>) followed by a <em>throw-in</em>:</p>
+    <ol>
+      <li><strong>Draw trumps, but keep at least one in each hand.</strong> At the end you need a trump in the hand
+        that ruffs.</li>
+      <li><strong>Strip the side suits.</strong> In every suit a defender could lead safely, cash your winners and ruff
+        the rest, until neither you nor dummy has a card left in it.</li>
+      <li><strong>Throw a defender in.</strong> Lose a trick, in the last side suit or in trumps, to the defender you
+        want on lead.</li>
+    </ol>
+    <p>After that, every card he holds is one of two kinds. Either it belongs to a suit you and dummy are both void
+      in, and gives you a ruff and sluff, or it belongs to the suit you did not want to play yourself, and leading it
+      gives you a trick there.</p>
+    <p><strong>Keep an exit card, and use it last.</strong> Plan the throw-in from the start, while you still hold a
+      losing card in some other suit to give up. If you cash all your winners first, you are left with only trumps
+      and the problem suit, and then you have to lead that suit yourself, which is exactly what you wanted to avoid.
+      And if you give up the exit trick before the strip is finished, the defender simply leads one of the suits you
+      have not stripped.</p>
+    <p>The trick you give up can also be a trump. If a defender has a trump trick you cannot avoid, leave it with him,
+      strip the hand, and then give it to him.</p>
+
+    <h3>Which defender</h3>
+    <p>It matters who leads the suit you are worried about. With ♣A Q in dummy, a club from East lets dummy play last
+      to the trick, and the ♣Q wins wherever the ♣K is. A club from West gains only if West has the ♣K, which is no
+      better than taking the finesse. With a two-way guess such as ♣A J 3 opposite ♣K 10 2, a club from either
+      defender will do: one of your hands plays last.</p>
+
+    <h3>Before you start</h3>
+    <ol class="checklist">
+      <li><strong>The problem suit.</strong> Is there a suit where you may lose a trick if you play it yourself, but
+        not if a defender leads it? For example a two-way guess (♣A J 3 opposite ♣K 10 2), a tenace (♣A Q opposite
+        small cards), or ♣K 7 3 opposite ♣Q 8 4.</li>
+      <li><strong>Trumps.</strong> After drawing trumps, will you still have one in each hand, and enough for the ruffs
+        the strip needs?</li>
+      <li><strong>Entries.</strong> You will cross between the hands to cash and ruff. Plan the order.</li>
+      <li><strong>The throw-in.</strong> Which trick will you give up at the end, and will the right defender win it?
+        Keep that losing card until the strip is finished.</li>
+    </ol>
+  </section>
+
+  <!-- ============ EXAMPLES ============ -->
+  <section id="example">
+    <h2>Examples</h2>
+
+    <h3>Example 1: a pure ruff and sluff</h3>
+    <p><strong>6♠ by South.</strong> East opened 3♦, which usually shows seven diamonds, and West leads the ♥K.</p>
+    <p><strong>Count.</strong> Five spades, the ♥A, the ♦A K and the ♣A K Q make eleven tricks. You will lose a heart.
+      You also have a third diamond in each hand, and if East has seven diamonds that third round is a loser too:
+      one loser too many.</p>
+    <p><strong>The way out.</strong> You and dummy have six diamonds, so if East has seven, West has none. Suppose West
+      is on lead when he holds only hearts and clubs, and you and dummy have no hearts or clubs left. Then every card
+      he can lead is a ruff and sluff: you throw a diamond from one hand and ruff in the other.</p>
+    <p><strong>The plan.</strong> Draw trumps. Cash the three clubs, so that both hands run out of clubs. Then give up
+      the heart: your ♥5 and dummy's ♥7 go on the same trick, and West, who has the high hearts, wins it. The heart is
+      your exit card, so it comes last.</p>
+    <p>Step through the play with the buttons or the arrow keys.</p>
+
+    <div class="bt" data-kind="replay" data-src="d-example1"></div>
+    <script type="application/json" id="d-example1">
+    {
+      "deal": "N:98765.76.AK3.AKQ .432.QJT9874.JT8 AKQJT.A5.652.543 432.KQJT98..9762",
+      "contract": "6S",
+      "declarer": "S",
+      "play": [
+        "HK H6 H2 HA",
+        "SA S2 S5 D4",
+        "SK S3 S6 D7",
+        "SQ S4 S7 D8",
+        "C3 C2 CA C8",
+        "CK CT C4 C6",
+        "CQ CJ C5 C7",
+        "H7 H3 H5 H8",
+        "HQ S8 H4 D2",
+        "DA DT D5 HJ",
+        "DK DJ D6 HT",
+        "D3 DQ ST H9",
+        "SJ C9 S9 D9"
+      ],
+      "steps": [
+        1,
+        4,
+        16,
+        28,
+        32,
+        36,
+        52
+      ],
+      "notes": [
+        "**6♠ by South.** West leads the ♥K.",
+        "Trick 1: win with the ♥A. Your ♥5 and dummy's ♥7 are both losers, but they will go on the same trick, and that trick is how you will put West on lead.",
+        "Tricks 2 to 4: draw trumps. East shows out at once, so West had three, and three rounds take them. You keep ♠J 10 and dummy keeps ♠9 8.",
+        "Tricks 5 to 7: the ♣A K Q. Now neither you nor dummy has a club.",
+        "Trick 8: dummy's ♥7, and your ♥5 goes on the same trick. West wins with the ♥8.\n\nHe has ♥Q J 10 9 and the ♣9 left: no trumps, no diamonds, and only cards of suits that you and dummy are both void in.",
+        "Trick 9: whatever West leads is a ruff and sluff. On the ♥Q, dummy ruffs with the ♠8 and you throw the ♦2.",
+        "Tricks 10 to 13: dummy's ♦A and ♦K, then the ♦3, which you ruff. Your last trump takes trick 13. You lost only the heart: 12 tricks, 6♠ made.\n\nNotice the order. Had you given up the heart before cashing the clubs, West would have led a club, and you would have had no way to put him on lead again."
+      ]
+    }
+    </script>
+
+    <h3>Example 2: a two-way guess you do not have to guess</h3>
+    <p><strong>6♠ by South. West leads the ♥Q.</strong></p>
+    <p><strong>Count.</strong> Five spades, the ♥A K, the ♦A K and the ♣A K make eleven tricks. The twelfth has to
+      come from clubs.</p>
+    <p><strong>The problem suit.</strong> ♣A J 3 opposite ♣K 10 2 is a two-way guess for the ♣Q. You can play West for
+      it (lead low from your hand to dummy's ♣J) or East (lead low from dummy to your ♣10). One of the two works, and
+      nothing tells you which.</p>
+    <p><strong>The clubs are guarded from both sides.</strong> The suit is a guess only when you lead it. When a
+      defender leads a club, one of your hands plays last to the trick and can beat his partner's card as cheaply as
+      possible: if East leads, dummy plays last; if West leads, you play last. So a club lead from either defender
+      gives you the twelfth trick, and it does not matter which defender you put on lead.</p>
+    <p><strong>The plan.</strong> Put a defender on lead when he has nothing left but clubs and cards that give you a
+      ruff and sluff:</p>
+    <ol>
+      <li>Draw trumps, but keep some in both hands: you need one in your hand to ruff a heart, and one in each hand at
+        the end.</li>
+      <li>Strip the hearts: the ♥A and ♥K, then ruff dummy's third heart.</li>
+      <li>Cash the ♦A K and give up the third diamond.</li>
+    </ol>
+    <p><strong>Timing.</strong> The third diamond is your exit card. Keep it until hearts are stripped, and do not
+      touch clubs before then: once you lead a club yourself, you are guessing again.</p>
+    <p>Step through the play, and at the end choose what East leads.</p>
+
+    <div class="bt" data-kind="replay" data-src="d-example2"></div>
+    <script type="application/json" id="d-example2">
+    {
+      "deal": "N:KT93.AK5.K64.AJ3 54.862.QJT82.965 AQJ82.74.A75.KT2 76.QJT93.93.Q874",
+      "contract": "6S",
+      "declarer": "S",
+      "play": [
+        "HQ HA H2 H4",
+        "S3 S4 SA S6",
+        "SJ S7 S9 S5",
+        "H7 H3 HK H6",
+        "H5 H8 S2 H9",
+        "DA D3 D4 D2",
+        "D5 D9 DK D8",
+        "D6 DT D7 HT"
+      ],
+      "notes": [
+        "**6♠ by South.** West leads the ♥Q. The plan: draw trumps, strip the hearts, cash the ♦A K, and give up the third diamond.",
+        "Trick 1: win with dummy's ♥A.",
+        "Trick 2: a spade to your ♠A.",
+        "Trick 3: the ♠J. Both defenders have followed twice, so their trumps are gone. Stop drawing: you keep ♠Q 8 2 and dummy keeps ♠K 10.",
+        "Trick 4: ♥7 to dummy's ♥K.",
+        "Trick 5: ruff dummy's last heart with the ♠2. Hearts are stripped: neither you nor dummy has one.",
+        "Trick 6: the ♦A.",
+        "Trick 7: ♦5 to dummy's ♦K. West follows twice and has no diamonds left.",
+        "Trick 8: dummy leads its last diamond, your exit card. East wins with the ♦10.\n\nLook at what East has left: ♦Q J and ♣9 6 5. A diamond gives you a ruff and sluff. A club is a lead into your clubs, which are guarded from both sides, so it settles the guess for you. (Had West won this trick, he would be just as stuck.)"
+      ],
+      "branch": {
+        "prompt": "What does East lead?",
+        "options": [
+          {
+            "label": "A club (the ♣5)",
+            "summary": "East leads a club (the ♣5)",
+            "play": [
+              "C5 C2 C7 CJ",
+              "CA C6 CT C8 C3 C9 CK C4 SQ CQ ST DJ S8 HJ SK DQ"
+            ],
+            "steps": [
+              4,
+              20
+            ],
+            "notes": [
+              "Trick 9: you play low and so does West. Dummy plays last and wins with the ♣J. Had West played the ♣Q, dummy would win with the ♣A, and your ♣K 10 would both be high. Either way there is nothing to guess.",
+              "Tricks 10 to 13: the ♣A and the ♣K, then your trumps. 12 tricks: 6♠ made, and you never had to guess where the ♣Q was."
+            ]
+          },
+          {
+            "label": "A diamond (the ♦Q)",
+            "summary": "East leads a diamond (the ♦Q), a ruff and sluff",
+            "play": [
+              "DQ S8 HJ C3",
+              "CK C4 CJ C5",
+              "C2 C7 CA C6",
+              "ST C9 SQ C8",
+              "CT CQ SK DJ"
+            ],
+            "notes": [
+              "Trick 9: this is the ruff and sluff. You ruff with the ♠8 and throw dummy's ♣3. (Ruffing in dummy and throwing a club from your hand works as well.) Dummy has ♣A J left against your ♣K 10 2: two club tricks, and your third club can be ruffed in dummy.",
+              "Trick 10: the ♣K. Dummy plays the ♣J under it.",
+              "Trick 11: ♣2 to dummy's ♣A.",
+              "Trick 12: dummy's ♠10 to your ♠Q, so that you are in your hand.",
+              "Trick 13: lead your last club and ruff it with dummy's ♠K. 12 tricks: 6♠ made, and you never had to guess where the ♣Q was."
+            ]
+          }
+        ]
+      }
+    }
+    </script>
+  </section>
+
+  <!-- ============ THE LINE ============ -->
+  <section id="the-line">
+    <h2>A hand to try: The Line #41</h2>
+    <p>I found a perfect example of the ruff and sluff in
+      <a href="https://bridgeworld.com/the-line/41">The Line #41</a> (December 12, 2026), constructed by Martin Sar
+      for The Line, the daily declarer-play puzzle of <a href="https://bridgeworld.com/">The Bridge World</a>. The
+      hand is theirs, so play it on their site.</p>
+  </section>
+
+  <!-- ============ EXERCISES ============ -->
+  <section id="exercises">
+    <h2>Exercises</h2>
+
+    <h3>Exercise 1</h3>
+    <p><strong>6♠ by South.</strong> West leads the ♥Q, and you win with your ♥K. Play the rest of the hand: you
+      choose the cards from both your hand and dummy. The defenders see all four hands and always find the best
+      defence.</p>
+
+    <div class="bt" data-kind="play" data-src="d-ex1"></div>
+    <script type="application/json" id="d-ex1">
+    {
+      "deal": "N:K43.A65.AK2.AQ73 62.732.QJT98.K42 AQJ987.K4.543.65 T5.QJT98.76.JT98",
+      "contract": "6S",
+      "declarer": "S",
+      "pre": [
+        "HQ H5 H2 HK"
+      ],
+      "hints": [
+        "Count your tricks: six spades, the ♥A K, the ♦A K and the ♣A make eleven. The ♣Q could be the twelfth, but a club finesse loses if East has the ♣K. Who would you like to lead clubs?",
+        "With ♣A Q in dummy, you want East on lead: then dummy plays last to the club trick. Strip the hearts first. Then play the ♦A K and a third diamond: if East wins it, he has to lead a club or give you a ruff and sluff."
+      ],
+      "success": "**6♠ made.** East won the third diamond with nothing safe to lead: a club went into dummy's ♣A Q, and a diamond gave you a ruff and sluff.",
+      "failure": "Start again, or look at the solution.",
+      "solution": {
+        "show": [
+          "N",
+          "E",
+          "S",
+          "W"
+        ],
+        "play": [
+          "HQ H5 H2 HK",
+          "SA S5 S3 S2",
+          "S7 ST SK S6",
+          "HA H3 H4 H8",
+          "H6 H7 S8 H9",
+          "D3 D6 DA D8",
+          "DK D9 D4 D7",
+          "D2 DT D5 HT"
+        ],
+        "steps": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32
+        ],
+        "notes": [
+          "**Count.** Six spades, the ♥A K, the ♦A K and the ♣A: eleven tricks. A club finesse brings the twelfth only if West has the ♣K. A club led by East is better: dummy plays last, and the ♣Q wins wherever the ♣K is.\n\nSo the plan is to put East on lead when he has nothing safe left. Draw trumps, keeping a trump in each hand. Strip the hearts: cash the ♥A and ruff dummy's last heart. Then cash the ♦A K and give up the third diamond.",
+          "Trick 2: the ♠A.",
+          "Trick 3: ♠7 to dummy's ♠K. Trumps are drawn. You keep ♠Q J 9 and dummy keeps the ♠4.",
+          "Trick 4: the ♥A.",
+          "Trick 5: ruff dummy's last heart with the ♠8. Neither hand has a heart now, so a heart from East later would be a ruff and sluff.",
+          "Trick 6: ♦3 to dummy's ♦A.",
+          "Trick 7: the ♦K. West follows twice.",
+          "Trick 8: dummy's ♦2. West has no diamonds left, so East wins with the ♦10. He has ♦Q J and ♣K 4 2."
+        ],
+        "branch": {
+          "prompt": "What does East lead?",
+          "options": [
+            {
+              "label": "A club (the ♣2)",
+              "summary": "East leads a club (the ♣2)",
+              "play": [
+                "C2 C5 C8 CQ",
+                "CA C4 C6 C9",
+                "C7 CK S9 CT",
+                "SQ CJ S4 DJ SJ HJ C3 DQ"
+              ],
+              "steps": [
+                4,
+                8,
+                12,
+                20
+              ],
+              "notes": [
+                "Trick 9: you play low, and dummy plays last: the ♣Q wins.",
+                "Trick 10: the ♣A.",
+                "Trick 11: dummy's ♣7. East has to play the ♣K, and you ruff it.",
+                "Tricks 12 and 13: your last two trumps. 12 tricks: 6♠ made."
+              ]
+            },
+            {
+              "label": "A diamond (the ♦Q)",
+              "summary": "East leads a diamond (the ♦Q), a ruff and sluff",
+              "play": [
+                "DQ C5 HJ S4",
+                "CA C2 C6 C8",
+                "CQ CK S9 C9",
+                "SQ CT C3 C4 SJ CJ C7 DJ"
+              ],
+              "steps": [
+                4,
+                8,
+                12,
+                20
+              ],
+              "notes": [
+                "Trick 9: a ruff and sluff. Throw your ♣5 and ruff in dummy with the ♠4. Ruff in dummy, not in your hand: your hand has to run out of clubs, so that it can ruff dummy's. (If you ruffed in your hand and threw a club from dummy, the ♣K would still beat the ♣Q.)",
+                "Trick 10: the ♣A.",
+                "Trick 11: the ♣Q. East covers with the ♣K and you ruff. (Had he played low, the ♣Q would have won.)",
+                "Tricks 12 and 13: your last two trumps. 12 tricks: 6♠ made."
+              ]
+            }
+          ]
+        }
+      }
+    }
+    </script>
+
+    <h3>Exercise 2</h3>
+    <p><strong>4♥ by South.</strong> West leads the ♠J. East wins with the ♠A and switches to the ♥4. Play the rest of
+      the hand.</p>
+
+    <div class="bt" data-kind="play" data-src="d-ex2"></div>
+    <script type="application/json" id="d-ex2">
+    {
+      "deal": "N:764.KT93.AK2.K73 A32.64.QJT98.AJ6 KQ.AQJ85.543.Q84 JT985.72.76.T952",
+      "contract": "4H",
+      "declarer": "S",
+      "pre": [
+        "SJ S4 SA SQ",
+        "H4"
+      ],
+      "hints": [
+        "You have lost the ♠A, and the third round of diamonds is a loser too. So you can afford only one club loser. ♣K 7 3 opposite ♣Q 8 4 can easily cost two tricks if you play it yourself. Try to make East lead clubs.",
+        "Draw trumps. Then take your spade trick and ruff dummy's last spade, so that neither hand has a spade. Cash the ♦A K and give up the third diamond."
+      ],
+      "success": "**4♥ made.** East had to win the third diamond, and every card he could lead then cost the defence a trick: a club let you lose only one club, and a diamond gave you a ruff and sluff.",
+      "failure": "Start again, or look at the solution.",
+      "solution": {
+        "show": [
+          "N",
+          "E",
+          "S",
+          "W"
+        ],
+        "play": [
+          "SJ S4 SA SQ",
+          "H4 HA H2 H3",
+          "HQ H7 HT H6",
+          "SK S8 S6 S2",
+          "D3 D6 DA D8",
+          "S7 S3 H8 S9",
+          "D4 D7 DK D9",
+          "D2 DT D5 ST"
+        ],
+        "steps": [
+          5,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32
+        ],
+        "notes": [
+          "**Count your losers.** The ♠A is gone, and the third round of diamonds is a loser. You can afford only one club loser. In this deal, leading clubs from your hand loses two club tricks; but if East has to lead clubs, you lose only one, whichever club he leads.\n\nSo the plan is to draw trumps, get rid of the spades in both hands, cash the ♦A K and give up the third diamond to East.",
+          "Trick 2: win the trump with the ♥A.",
+          "Trick 3: the ♥Q. Both defenders follow, so trumps are drawn. You keep ♥J 8 5 and dummy keeps ♥K 9.",
+          "Trick 4: cash the ♠K.",
+          "Trick 5: ♦3 to dummy's ♦A.",
+          "Trick 6: ruff dummy's last spade with the ♥8. Neither hand has a spade now.",
+          "Trick 7: ♦4 to dummy's ♦K. West follows twice.",
+          "Trick 8: dummy's ♦2. West has no diamonds left, so East wins with the ♦10. He has ♦Q J and ♣A J 6."
+        ],
+        "branch": {
+          "prompt": "What does East lead?",
+          "options": [
+            {
+              "label": "A low club (the ♣6)",
+              "summary": "East leads a low club (the ♣6)",
+              "play": [
+                "C6 C4 C2 CK",
+                "C3 CJ CQ C5",
+                "C8 C9 C7 CA",
+                "DQ H5 S5 H9 HK DJ HJ CT"
+              ],
+              "steps": [
+                4,
+                8,
+                12,
+                20
+              ],
+              "notes": [
+                "Trick 9: play low from your hand. Dummy plays last and wins with the ♣K.",
+                "Trick 10: dummy's ♣3. East plays the ♣J and your ♣Q wins.",
+                "Trick 11: your ♣8. East's ♣A takes it: the only club you lose.",
+                "Tricks 12 and 13: East has only diamonds left, and you ruff them. 10 tricks: 4♥ made."
+              ]
+            },
+            {
+              "label": "The ♣A",
+              "summary": "East cashes the ♣A",
+              "play": [
+                "CA C4 C2 C3",
+                "C6 C8 C5 CK",
+                "C7 CJ CQ C9",
+                "H5 S5 H9 DQ HK DJ HJ CT"
+              ],
+              "steps": [
+                4,
+                8,
+                12,
+                20
+              ],
+              "notes": [
+                "Trick 9: East cashes the ♣A. Now your ♣K and ♣Q are both high.",
+                "Trick 10: East leads the ♣6 and dummy's ♣K wins.",
+                "Trick 11: dummy's ♣7 to your ♣Q.",
+                "Tricks 12 and 13: your trumps. 10 tricks: 4♥ made."
+              ]
+            },
+            {
+              "label": "A diamond (the ♦Q)",
+              "summary": "East leads a diamond (the ♦Q), a ruff and sluff",
+              "play": [
+                "DQ H5 C2 C3",
+                "C4 C5 CK CA",
+                "CJ CQ C9 C7",
+                "C8 CT H9 C6",
+                "HK DJ HJ S5"
+              ],
+              "notes": [
+                "Trick 9: a ruff and sluff. Ruff with the ♥5 and throw dummy's ♣3. Dummy has ♣K 7 left against your ♣Q 8 4: you will lose the ♣A, and your third club can be ruffed in dummy.",
+                "Trick 10: ♣4 to dummy's ♣K. East wins with the ♣A.",
+                "Trick 11: East leads the ♣J and your ♣Q wins.",
+                "Trick 12: ruff your last club in dummy.",
+                "Trick 13: dummy's ♥K. 10 tricks: 4♥ made."
+              ]
+            }
+          ]
+        }
+      }
+    }
+    </script>
+
+    <h3>Exercise 3</h3>
+    <p><strong>6♠ by South.</strong> West leads the ♦7. Dummy plays low, East plays the ♦8, and your ♦Q wins. Play the
+      rest of the hand.</p>
+
+    <div class="bt" data-kind="play" data-src="d-ex3"></div>
+    <script type="application/json" id="d-ex3">
+    {
+      "deal": "N:87654.AK3.AK4.65 .JT98.JT98.JT982 AKJT9.Q4.Q32.AQ7 Q32.7652.765.K43",
+      "contract": "6S",
+      "declarer": "S",
+      "pre": [
+        "D7 D4 D8 DQ"
+      ],
+      "hints": [
+        "Start with the ♠A. If one defender has ♠Q x x, his ♠Q is a sure trick: dummy has no trump honour to lead towards. Then you cannot also afford to lose a club finesse.",
+        "A trump trick the defence is going to win anyway can be your throw-in. Before you give it up, take away that defender's safe cards."
+      ],
+      "success": "**6♠ made.** West won his trump trick only at the end, when he had nothing left but clubs and a heart: a club let your ♣Q win, and a heart gave you a ruff and sluff.",
+      "failure": "Start again, or look at the solution.",
+      "solution": {
+        "show": [
+          "N",
+          "E",
+          "S",
+          "W"
+        ],
+        "play": [
+          "D7 D4 D8 DQ",
+          "SA S2 S4 C2",
+          "SK S3 S5 C8",
+          "D2 D5 DA D9",
+          "DK DT D3 D6",
+          "HA H8 H4 H2",
+          "HK H9 HQ H5",
+          "H3 HT S9 H6",
+          "ST SQ S6 C9"
+        ],
+        "steps": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36
+        ],
+        "notes": [
+          "**Count.** If the defenders' trumps break 2-1, you have five trump tricks, the ♥A K Q, the ♦A K Q and the ♣A: twelve. If one defender has ♠Q x x, he has a sure trump trick, and then a losing club finesse would be one loser too many.",
+          "Trick 2: the ♠A. East shows out, so West has ♠Q 3 2. You cannot catch his ♠Q: dummy has no trump honour to lead towards.",
+          "Trick 3: the ♠K. West's ♠Q is now the defenders' only trump, and the highest. Do not play a third round yet: West would win it and lead a heart or a diamond, and you would still have a club to lose.\n\nInstead, use his trump trick as the throw-in. First strip the hearts and diamonds, so that he has nothing safe to lead when he wins it.",
+          "Trick 4: ♦2 to dummy's ♦A.",
+          "Trick 5: the ♦K. Neither hand has a diamond now.",
+          "Trick 6: the ♥A.",
+          "Trick 7: the ♥K. Play your ♥Q under it, so that dummy keeps the lead.",
+          "Trick 8: dummy's ♥3, and you ruff it with the ♠9. West still has a heart, but neither you nor dummy has one.",
+          "Trick 9: now give West his trump trick: lead the ♠10. West wins with the ♠Q and has to lead from ♥7 and ♣K 4 3."
+        ],
+        "branch": {
+          "prompt": "What does West lead?",
+          "options": [
+            {
+              "label": "A club (the ♣3)",
+              "summary": "West leads a club (the ♣3)",
+              "play": [
+                "C3 C5 CT CQ",
+                "CA C4 C6 CJ",
+                "C7 CK S7 DJ",
+                "S8 HJ SJ H7"
+              ],
+              "notes": [
+                "Trick 10: dummy plays low and East plays the ♣10. You play last, so your ♣Q wins.",
+                "Trick 11: the ♣A.",
+                "Trick 12: your ♣7. West plays the ♣K and dummy ruffs it.",
+                "Trick 13: dummy's last trump. 12 tricks: 6♠ made."
+              ]
+            },
+            {
+              "label": "A heart (the ♥7)",
+              "summary": "West leads a heart (the ♥7), a ruff and sluff",
+              "play": [
+                "H7 C5 HJ SJ",
+                "CA C3 C6 CT",
+                "CQ CK S7 CJ",
+                "S8 DJ C7 C4"
+              ],
+              "notes": [
+                "Trick 10: a ruff and sluff. Dummy throws the ♣5 and you ruff with the ♠J. Ruff in your hand, not in dummy: dummy has to run out of clubs, so that it can ruff yours. (If dummy ruffed and you threw a club, the ♣K would still beat the ♣Q.)",
+                "Trick 11: the ♣A.",
+                "Trick 12: the ♣Q. West covers with the ♣K and dummy ruffs. (Had he played low, the ♣Q would have won.)",
+                "Trick 13: dummy's last trump; you throw the ♣7. 12 tricks: 6♠ made."
+              ]
+            }
+          ]
+        }
+      }
+    }
+    </script>
+  </section>
+
+  <p class="credit">The look of the card table is inspired by the online interface of
+    <a href="https://bridgeworld.com/">The Bridge World</a>.</p>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>&copy; <span id="year">2026</span> Anirban Nath</p>
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="/theme.js?v=1"></script>
+<script src="bridge.js?v=12"></script>
+</body>
+</html>
